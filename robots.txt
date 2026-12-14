@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://dishain.github.io/gontarenko-site/sitemap.xml
