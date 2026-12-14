@@ -387,12 +387,6 @@ footer {
   color: #c8c0b6;
 }
 
-@media (max-width: 700px) {
-  .footer-bottom .footer-online {
-    width: 100%;
-  }
-}
-
 .intro-video-dialog {
   box-sizing: border-box;
   width: min(940px, calc(100vw - 32px));
