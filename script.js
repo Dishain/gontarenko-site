@@ -114,6 +114,40 @@ if(img.complete&&img.naturalWidth)start();else img.addEventListener('load',start
 // The static site supports Web3Forms and a Telegram draft.
 const menuToggle=document.querySelector('.menu-toggle'),menu=document.getElementById('main-nav');
 if(menuToggle&&menu){const closeMenu=()=>{menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-label','Відкрити меню');menu.classList.remove('open');};menuToggle.addEventListener('click',()=>{const open=menuToggle.getAttribute('aria-expanded')!=='true';menuToggle.setAttribute('aria-expanded',String(open));menuToggle.setAttribute('aria-label',open?'Закрити меню':'Відкрити меню');menu.classList.toggle('open',open);});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();menuToggle.focus();}});}
+
+const videoTrigger = document.querySelector('[data-intro-video]');
+const videoDialog = document.getElementById('intro-video-dialog');
+
+if (videoTrigger && videoDialog && typeof videoDialog.showModal === 'function') {
+  const closeButton = videoDialog.querySelector('.intro-video-close');
+  const player = videoDialog.querySelector('.intro-video-player');
+  videoTrigger.setAttribute('aria-haspopup', 'dialog');
+
+  videoTrigger.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+
+    const iframe = document.createElement('iframe');
+    iframe.src = 'https://www.youtube-nocookie.com/embed/7io7pN1vTsg?autoplay=1';
+    iframe.title = document.getElementById('intro-video-title').textContent;
+    iframe.allow = 'autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allowFullscreen = true;
+
+    videoDialog.showModal();
+    player.replaceChildren(iframe);
+  });
+
+  closeButton.addEventListener('click', () => videoDialog.close());
+  videoDialog.addEventListener('click', event => {
+    if (event.target === videoDialog) videoDialog.close();
+  });
+  videoDialog.addEventListener('close', () => {
+    player.replaceChildren();
+    videoTrigger.focus({ preventScroll: true });
+  });
+}
+
 const bookingForm = document.getElementById('booking-form');
 const bookingResult = document.getElementById('booking-result');
 
@@ -186,6 +220,7 @@ if (bookingForm) {
         bookingForm.hidden = true;
         emailSuccess.hidden = false;
         emailSuccess.focus();
+        window.dispatchEvent(new Event('booking:sent'));
       } catch {
         errorMessage.textContent =
           'Не вдалося підтвердити надсилання. Спробуй ще раз або напиши мені в Telegram.';
